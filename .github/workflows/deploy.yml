@@ -1,0 +1,65 @@
+name: Deploy ke Jagoan Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jagoan-website-aw
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SSH_TARGET: alwaridw@brave.jagoanhosting.id
+      SSH_PORT: '45022'
+      SITE_URL: https://al-warid.web.id/website-aw/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cek PHP
+        run: |
+          for f in index.php page/*.php; do php -l "$f"; done
+          grep -Fq '<title>Website Warid</title>' index.php
+
+      - name: Kirim lewat SSH
+        env:
+          JAGOAN_SSH_KEY: ${{ secrets.JAGOAN_SSH_KEY }}
+        run: |
+          set -eu
+          umask 077
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$JAGOAN_SSH_KEY" > "$key_file"
+          tar -czf - index.php page css js img | ssh -T -i "$key_file" -p "$SSH_PORT" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$PWD/ssh_known_hosts" \
+            "$SSH_TARGET" '
+              set -eu
+              base="$HOME/public_html"
+              target="$base/website-aw"
+              old="$base/.website-aw.old"
+              test ! -L "$target"
+              new=$(mktemp -d "$base/.website-aw.new.XXXXXX")
+              trap '\''rm -rf "$new"'\'' EXIT
+              tar -xzf - -C "$new"
+              find "$new" -type d -exec chmod 755 {} +
+              find "$new" -type f -exec chmod 644 {} +
+              rm -rf "$old"
+              if [ -d "$target" ]; then mv "$target" "$old"; fi
+              mv "$new" "$target"
+              rm -rf "$old"
+            '
+
+      - name: Cek situs
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 20 \
+            -H 'Cache-Control: no-cache' "${SITE_URL}?revision=${GITHUB_SHA}" -o served.html
+          grep -Fq '<title>Website Warid</title>' served.html
+          curl --fail --silent --show-error --max-time 20 "${SITE_URL}?page=about" -o /dev/null
