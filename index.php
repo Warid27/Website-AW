@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Website Warid</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="icon" href="img\logo_AW.svg">
+    <link rel="icon" href="img/logo_AW.svg">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/script.js" defer></script>
 </head>
@@ -13,7 +13,7 @@
     <header>
         <nav>
             <div class="logo">
-                <a href="#"><img src="img\logo_AW.svg" alt="AW"></a>
+                <a href="#"><img src="img/logo_AW.svg" alt="AW"></a>
             </div>
             <ul class="links" >
                 <li><a href="index.php?page=home">Home</a></li>
@@ -51,24 +51,24 @@
 
             switch ($page) {
                 case 'home':
-                    include "page\home.php";
+                    include "page/home.php";
                     break;
                 case 'about':
-                    include "page\about.php";
+                    include "page/about.php";
                     break;
                 case 'contact':
-                    include "page\contact.php";
+                    include "page/contact.php";
                     break;
                 case 'skill':
-                    include "page\skill.php";
+                    include "page/skill.php";
                     break;
                 case 'login':
-                    include "page\login.php";
+                    include "page/login.php";
                     break;
             }
            }
            else{
-            include "page\home.php";
+            include "page/home.php";
             }
         ?>
     </div>
